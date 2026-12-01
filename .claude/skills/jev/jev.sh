@@ -16,7 +16,7 @@ case $m in *.md#*) rub=$(mktemp); trap 'rm -f "$req" "$out" "$rub"' EXIT   # fil
 jq -ce --arg t "$t" --rawfile st "${3:-/dev/null}" '(if $st != "" then . + {state:$st} else . end)
   | select(.state and .instructions
     and ($t!="choice" or (.options|length)>=2)
-    and ($t!="score" or ((.levels|length)>=2 and (.levels|length)<=10)))
+    and ($t!="score" or ((.levels|type)=="array" and (.levels|length)>=2 and (.levels|length)<=10)))
   | {state, model:"jev-latest", questions:{q:({type:$t, instructions}
       + (if $t=="choice" then {criteria:.options} elif $t=="score" then {criteria:.levels}
          elif .criteria then {criteria} else {} end))}}' "$m" > "$req" 2>/dev/null \
